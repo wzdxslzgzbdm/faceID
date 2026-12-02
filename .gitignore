@@ -1,0 +1,48 @@
+﻿# ---------- .NET 构建产物 ----------
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.pdb
+*.cache
+
+# ---------- 发布产物 ----------
+# dist 里是 190MB 的原生 DLL，不放仓库；需要时用 dotnet publish 生成
+dist/
+
+# ---------- 模型文件 ----------
+# ONNX 模型随仓库提供（YuNet 0.22MB + SFace 36.9MB），保证 clone 后可直接构建。
+# 代码以 EmbeddedResource 方式内嵌它们，缺失会导致编译失败。
+# 如需替换模型，见 README「技术实现」一节。
+
+# ---------- 测试产物 ----------
+_testdata/
+_regress*/
+_smoke*/
+_uitest/
+_final/
+*.png
+!LockFace/Assets/**/*.png
+shot*.tmp
+
+# ---------- 早期验证脚本的模型副本 ----------
+# lockface-poc 是最初的 Python 探针，模型与 LockFace/Models 重复，
+# 不重复占用仓库体积（脚本用同一套模型，跑前指向 LockFace/Models 即可）
+lockface-poc/models/
+
+# ---------- 运行时数据 ----------
+data/
+lockface.log*
+template.bin
+settings.json
+
+# ---------- 系统 ----------
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- Python 验证脚本的缓存 ----------
+__pycache__/
+*.pyc
+.venv/

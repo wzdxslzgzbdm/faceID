@@ -1,0 +1,165 @@
+<Window x:Class="LockFace.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LockFace"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="{StaticResource BgBaseBrush}"
+        Cursor="Arrow"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Grid x:Name="RootGrid">
+        <!-- 背景层：渐变 / 纯色 / 图片，由代码按配置切换 -->
+        <Grid.Background>
+            <RadialGradientBrush x:Name="BackdropBrush" Center="0.5,0.38" GradientOrigin="0.5,0.38"
+                                 RadiusX="0.9" RadiusY="0.9">
+                <GradientStop x:Name="BackdropStop0" Color="#132A45" Offset="0" />
+                <GradientStop x:Name="BackdropStop1" Color="#0B1220" Offset="0.65" />
+                <GradientStop x:Name="BackdropStop2" Color="#05080F" Offset="1" />
+            </RadialGradientBrush>
+        </Grid.Background>
+
+        <!-- 图片背景层 -->
+        <Image x:Name="BackdropImage" Stretch="UniformToFill" Visibility="Collapsed" />
+
+        <!-- 流动光晕层：三团缓慢漂移的径向渐变，营造极光感 -->
+        <Canvas x:Name="OrbLayer" ClipToBounds="True" IsHitTestVisible="False">
+            <Ellipse x:Name="Orb1" Width="1100" Height="1100">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop x:Name="Orb1Stop" Color="#3322D3EE" Offset="0" />
+                        <GradientStop Color="#00122D46" Offset="0.55" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse x:Name="Orb2" Width="900" Height="900">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop x:Name="Orb2Stop" Color="#262563EB" Offset="0" />
+                        <GradientStop Color="#00142740" Offset="0.6" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse x:Name="Orb3" Width="760" Height="760">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop x:Name="Orb3Stop" Color="#1F0EA5E9" Offset="0" />
+                        <GradientStop Color="#000E1726" Offset="0.6" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
+
+        <!-- 图片暗化蒙层，保证文字可读 -->
+        <Rectangle x:Name="BackdropDim" Fill="Black" Opacity="0" Visibility="Collapsed" />
+
+        <!-- 内容层 -->
+        <Grid x:Name="ContentLayer" Margin="0,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 上：问候语 + 时钟 -->
+            <StackPanel x:Name="ClockPanel" Grid.Row="0" VerticalAlignment="Center"
+                        HorizontalAlignment="Center" Margin="0,0,0,0">
+                <TextBlock x:Name="GreetingText" Text="" FontFamily="{StaticResource UiFont}"
+                           FontSize="17" Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center" Margin="0,0,0,10"
+                           Visibility="Collapsed" />
+                <TextBlock x:Name="ClockText" Text="--:--" FontFamily="{StaticResource UiFont}"
+                           FontSize="96" FontWeight="Light"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock x:Name="DateText" Text="" FontFamily="{StaticResource UiFont}"
+                           FontSize="19" Foreground="{StaticResource TextMutedBrush}"
+                           HorizontalAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <!-- 中：识别状态 -->
+            <StackPanel Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+
+                <!-- 相机预览（仅本地显示，不落盘） -->
+                <Border x:Name="PreviewBorder" Width="248" Height="186" CornerRadius="14"
+                        Background="{StaticResource BgRaisedBrush}"
+                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                        HorizontalAlignment="Center" Margin="0,0,0,20" ClipToBounds="True"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Image x:Name="PreviewImage" Stretch="UniformToFill" />
+                        <TextBlock x:Name="PreviewHint" Text="正在打开摄像头…"
+                                   FontFamily="{StaticResource UiFont}" FontSize="13"
+                                   Foreground="{StaticResource TextFaintBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- 进度环 + 中心图标 -->
+                <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                    <Ellipse x:Name="RingBg" Stroke="#1B2C44" StrokeThickness="4" />
+                    <Path x:Name="RingArc" Stroke="{StaticResource AccentBrush}" StrokeThickness="4"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          RenderTransformOrigin="0.5,0.5" />
+                    <TextBlock x:Name="StateGlyph" Text="◔" FontSize="32"
+                               Foreground="{StaticResource AccentBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+
+                <TextBlock x:Name="StatusText" Text="轻触任意键，正对屏幕即可解锁"
+                           FontFamily="{StaticResource UiFont}" FontSize="18"
+                           Foreground="{StaticResource TextBodyBrush}"
+                           HorizontalAlignment="Center" Margin="0,18,0,0" />
+
+                <TextBlock x:Name="DetailText" Text=""
+                           FontFamily="{StaticResource UiFont}" FontSize="13"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           HorizontalAlignment="Center" Margin="0,8,0,0" TextAlignment="Center"
+                           MaxWidth="560" TextWrapping="Wrap" LineHeight="19" />
+
+                <!-- 失败 / 相机不可用：密码面板 -->
+                <Border x:Name="PasswordPanel" Visibility="Collapsed" Margin="0,22,0,0"
+                        Background="{StaticResource BgPanelBrush}"
+                        BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="1"
+                        CornerRadius="12" Padding="22,18" HorizontalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="改用密码" FontFamily="{StaticResource UiFont}" FontSize="12.5"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,10" />
+                        <StackPanel Orientation="Horizontal">
+                            <PasswordBox x:Name="PasswordInput" Width="236" Height="38"
+                                         Style="{StaticResource InputPassword}"
+                                         KeyDown="PasswordInput_KeyDown" />
+                            <Button x:Name="PasswordOk" Content="解除遮挡" Width="94" Height="38"
+                                    Margin="10,0,0,0" Style="{StaticResource PrimaryButton}"
+                                    Click="PasswordOk_Click" IsDefault="True" />
+                        </StackPanel>
+                        <TextBlock x:Name="PasswordError" Text="" FontFamily="{StaticResource UiFont}"
+                                   FontSize="12" Foreground="{StaticResource DangerBrush}"
+                                   Margin="0,9,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 未设置密码时的兜底 -->
+                <Button x:Name="SkipButton" Content="直接解除遮挡（未设置密码）"
+                        Visibility="Collapsed" Margin="0,22,0,0" Height="36"
+                        Style="{StaticResource GhostButton}" Click="SkipButton_Click" />
+            </StackPanel>
+
+            <!-- 下：提示 -->
+            <TextBlock x:Name="FootHint" Grid.Row="2" VerticalAlignment="Bottom"
+                       HorizontalAlignment="Right" Margin="0,0,28,20"
+                       FontFamily="{StaticResource UiFont}" FontSize="12"
+                       Foreground="{StaticResource TextFaintBrush}"
+                       Text="Esc 解除遮挡 · 人脸识别在本机完成，图片不会上传" />
+        </Grid>
+    </Grid>
+</Window>

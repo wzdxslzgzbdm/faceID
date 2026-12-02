@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <!-- 仅用于托盘图标 NotifyIcon；不使用 WinForms 的消息循环 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <!-- 关闭隐式 using：WinForms / WPF / OpenCvSharp 存在 Application、Window、Point、
+         KeyEventArgs、Color 等大量同名类型，隐式引入会互相冲突。改用 GlobalUsings.cs 精简引入。 -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LockFace</AssemblyName>
+    <RootNamespace>LockFace</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <Version>0.1.0</Version>
+    <Product>LockFace 隐私屏</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+    <!-- DPAPI：模板与口令只在本机当前用户下可解密 -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 模型随程序内嵌，运行期释放到缓存目录，避免外部文件丢失 -->
+    <EmbeddedResource Include="Models\yunet.onnx" LogicalName="LockFace.Models.yunet.onnx" />
+    <EmbeddedResource Include="Models\sface.onnx" LogicalName="LockFace.Models.sface.onnx" />
+  </ItemGroup>
+
+</Project>

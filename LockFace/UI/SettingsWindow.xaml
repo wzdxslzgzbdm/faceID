@@ -1,0 +1,529 @@
+<Window x:Class="LockFace.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LockFace 设置"
+        Width="860" Height="720"
+        MinWidth="860" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBaseBrush}"
+        FontFamily="{StaticResource UiFont}"
+        ResizeMode="CanResize"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <Window.Resources>
+        <!-- 左侧导航按钮 -->
+        <Style x:Key="NavButton" TargetType="RadioButton">
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8"
+                                Padding="12,10">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#16233A" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#121E31" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="188" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧导航 -->
+        <Border Grid.Column="0" Background="#080E19" BorderBrush="#132035" BorderThickness="0,0,1,0">
+            <Grid Margin="14,22,14,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="6,0,0,22">
+                    <TextBlock Text="LockFace" FontSize="19" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="隐私屏设置" FontSize="11.5" Margin="0,3,0,0"
+                               Foreground="{StaticResource TextFaintBrush}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <RadioButton x:Name="NavTrigger" Content="触发与识别" Style="{StaticResource NavButton}"
+                                 IsChecked="True" Checked="Nav_Checked" Tag="0" />
+                    <RadioButton x:Name="NavAppearance" Content="外观" Style="{StaticResource NavButton}"
+                                 Checked="Nav_Checked" Tag="1" />
+                    <RadioButton x:Name="NavBackdrop" Content="背景" Style="{StaticResource NavButton}"
+                                 Checked="Nav_Checked" Tag="2" />
+                    <RadioButton x:Name="NavBehavior" Content="行为" Style="{StaticResource NavButton}"
+                                 Checked="Nav_Checked" Tag="3" />
+                    <RadioButton x:Name="NavSecurity" Content="安全" Style="{StaticResource NavButton}"
+                                 Checked="Nav_Checked" Tag="4" />
+                    <RadioButton x:Name="NavDiagnose" Content="自检" Style="{StaticResource NavButton}"
+                                 Checked="Nav_Checked" Tag="5" />
+                </StackPanel>
+
+                <TextBlock Grid.Row="2" FontSize="10.5" Foreground="#3E5170" Margin="6,0,0,0"
+                           TextWrapping="Wrap"
+                           Text="Esc 关闭 · 设置即时生效" />
+            </Grid>
+        </Border>
+
+        <!-- 右侧内容 -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer x:Name="PaneScroll" Grid.Row="0" Margin="0"
+                          VerticalScrollBarVisibility="Auto" Padding="30,26,26,10">
+                <Grid>
+
+                    <!-- 页 0：触发与识别 -->
+                    <StackPanel x:Name="Page0">
+                        <TextBlock Text="触发与识别" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="决定遮罩何时弹出，以及人脸识别要多严格才算通过。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="空闲触发时间" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="IdleValueText" Text="120 秒" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="IdleSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="10" Maximum="1800" TickFrequency="10"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="最后一次键鼠操作后经过这么久，就铺上全屏遮挡。建议 60~300 秒。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="人脸相似度阈值" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="ThresholdValueText" Text="0.45" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="ThresholdSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="0.2" Maximum="0.8" TickFrequency="0.01"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="实测同一个人同一场景约 0.92~0.95。调高更安全但可能误拒；调低更容易通过，但更像的人也能蒙混。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="连续命中帧数" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="HitsValueText" Text="3 帧" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="HitsSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="1" Maximum="8" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="要求连续多帧都通过才解锁，可以压住误识和举照片的情况。1 最快，3 最稳。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="失败几次后改用密码" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="AttemptsValueText" Text="2 次" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="AttemptsSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="1" Maximum="5" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="超过这个次数就不再重试人脸，直接给密码输入框，避免把人锁在外面。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 页 1：外观 -->
+                    <StackPanel x:Name="Page1" Visibility="Collapsed">
+                        <TextBlock Text="外观" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="调整遮罩上的时钟、问候语与配色。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="ShowClockCheck" Content="显示时钟"
+                                          Style="{StaticResource ToggleCheck}" />
+                                <Grid Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="时钟格式" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="ClockFormatBox" Style="{StaticResource InputBox}"
+                                                 TextChanged="AnyText_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="日期格式" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="DateFormatBox" Style="{StaticResource InputBox}"
+                                                 TextChanged="AnyText_Changed" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="按 .NET 时间格式填写：HH:mm 是 24 小时制，hh:mm tt 是 12 小时制；ddd 星期缩写，dddd 完整星期。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="时钟字号" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="FontSizeValueText" Text="96" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="FontSizeSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="48" Maximum="160" TickFrequency="4"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+
+                                <Grid Margin="0,6,0,0">
+                                    <TextBlock Text="内容垂直位置" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="AnchorValueText" Text="居中" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="AnchorSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="0.2" Maximum="0.8" TickFrequency="0.05"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="问候语" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="GreetingBox" Style="{StaticResource InputBox}"
+                                         TextChanged="AnyText_Changed" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="显示在时钟上方的一行小字，留空则不显示。例如「欢迎回来」。" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="配色" Style="{StaticResource FieldLabel}" />
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <Border x:Name="AccentSwatch" Width="26" Height="26" CornerRadius="6"
+                                                Background="{StaticResource AccentBrush}"
+                                                BorderBrush="#2A4160" BorderThickness="1"
+                                                VerticalAlignment="Center" />
+                                        <TextBlock Text="强调色" VerticalAlignment="Center" Margin="8,0,8,0"
+                                                   FontSize="12.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <Button Content="选择…" Style="{StaticResource GhostButton}"
+                                                Height="30" Padding="10,0" Click="PickAccent_Click" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Border x:Name="TextSwatch" Width="26" Height="26" CornerRadius="6"
+                                                Background="{StaticResource TextPrimaryBrush}"
+                                                BorderBrush="#2A4160" BorderThickness="1"
+                                                VerticalAlignment="Center" />
+                                        <TextBlock Text="文字色" VerticalAlignment="Center" Margin="8,0,8,0"
+                                                   FontSize="12.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <Button Content="选择…" Style="{StaticResource GhostButton}"
+                                                Height="30" Padding="10,0" Click="PickText_Click" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <TextBlock Text="快捷配色：" VerticalAlignment="Center" FontSize="12.5"
+                                               Foreground="{StaticResource TextMutedBrush}" Margin="0,0,8,0" />
+                                    <Button Content="冰川蓝" Style="{StaticResource GhostButton}" Height="28"
+                                            Padding="10,0" Margin="0,0,6,0" Tag="accent" Click="PresetScheme_Click" />
+                                    <Button Content="翡翠" Style="{StaticResource GhostButton}" Height="28"
+                                            Padding="10,0" Margin="0,0,6,0" Tag="green" Click="PresetScheme_Click" />
+                                    <Button Content="暖琥珀" Style="{StaticResource GhostButton}" Height="28"
+                                            Padding="10,0" Margin="0,0,6,0" Tag="amber" Click="PresetScheme_Click" />
+                                    <Button Content="紫罗兰" Style="{StaticResource GhostButton}" Height="28"
+                                            Padding="10,0" Margin="0,0,6,0" Tag="violet" Click="PresetScheme_Click" />
+                                    <Button Content="极简灰" Style="{StaticResource GhostButton}" Height="28"
+                                            Padding="10,0" Tag="mono" Click="PresetScheme_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="PreviewCheck" Content="识别时显示摄像头预览"
+                                          Style="{StaticResource ToggleCheck}" />
+                                <Grid Margin="0,14,0,0">
+                                    <TextBlock Text="淡入时长" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock x:Name="FadeValueText" Text="220 ms" Style="{StaticResource ValueText}" />
+                                </Grid>
+                                <Slider x:Name="FadeSlider" Style="{StaticResource SlimSlider}"
+                                        Minimum="0" Maximum="1200" TickFrequency="50"
+                                        IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 页 2：背景 -->
+                    <StackPanel x:Name="Page2" Visibility="Collapsed">
+                        <TextBlock Text="背景" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="选择遮罩铺满屏幕时的背景。文字会按背景自动适配明暗。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <TextBlock Text="背景类型" Style="{StaticResource FieldLabel}" />
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <RadioButton x:Name="BdGradient" Content="渐变" GroupName="bd"
+                                                 Foreground="{StaticResource TextBodyBrush}" FontSize="13"
+                                                 Margin="0,0,20,0" Checked="Backdrop_Changed" />
+                                    <RadioButton x:Name="BdSolid" Content="纯色" GroupName="bd"
+                                                 Foreground="{StaticResource TextBodyBrush}" FontSize="13"
+                                                 Margin="0,0,20,0" Checked="Backdrop_Changed" />
+                                    <RadioButton x:Name="BdImage" Content="自定义图片" GroupName="bd"
+                                                 Foreground="{StaticResource TextBodyBrush}" FontSize="13"
+                                                 Margin="0,0,20,0" Checked="Backdrop_Changed" />
+                                    <RadioButton x:Name="BdFrost" Content="毛玻璃" GroupName="bd"
+                                                 Foreground="{StaticResource TextBodyBrush}" FontSize="13"
+                                                 Checked="Backdrop_Changed" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="毛玻璃会先截一张桌面图再模糊，能透出窗口轮廓但看不清内容，隐私感和上下文兼顾最好。" />
+
+                                <StackPanel x:Name="GradientPanel" Margin="0,16,0,0">
+                                    <CheckBox x:Name="OrbCheck" Content="渐变光晕流动动画"
+                                              Style="{StaticResource ToggleCheck}" />
+                                    <TextBlock Style="{StaticResource HintText}"
+                                               Text="三团柔光缓慢漂移，安静但有生气。关掉则是静态渐变（更省电）。" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="SolidPanel" Margin="0,16,0,0">
+                                    <TextBlock Text="背景色" Style="{StaticResource FieldLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border x:Name="SolidSwatch" Width="26" Height="26" CornerRadius="6"
+                                                Background="{StaticResource BgBaseBrush}"
+                                                BorderBrush="#2A4160" BorderThickness="1"
+                                                VerticalAlignment="Center" />
+                                        <Button Content="选择颜色…" Style="{StaticResource GhostButton}"
+                                                Height="30" Padding="10,0" Margin="8,0,0,0"
+                                                Click="PickSolid_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel x:Name="FrostPanel" Margin="0,16,0,0" Visibility="Collapsed">                                    <Grid>
+                                        <TextBlock Text="模糊强度" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock x:Name="FrostValueText" Text="24" Style="{StaticResource ValueText}" />
+                                    </Grid>
+                                    <Slider x:Name="FrostSlider" Style="{StaticResource SlimSlider}"
+                                            Minimum="4" Maximum="60" TickFrequency="2"
+                                            IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                    <Grid Margin="0,10,0,0">
+                                        <TextBlock Text="暗化程度" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock x:Name="FrostDimValueText" Text="35%" Style="{StaticResource ValueText}" />
+                                    </Grid>
+                                    <Slider x:Name="FrostDimSlider" Style="{StaticResource SlimSlider}"
+                                            Minimum="0" Maximum="0.9" TickFrequency="0.05"
+                                            IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                    <TextBlock Style="{StaticResource HintText}"
+                                               Text="模糊太小会透出文字内容，建议 20 以上；暗化越高越沉稳，但也越看不出桌面轮廓。" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="ImagePanel" Margin="0,16,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="图片文件" Style="{StaticResource FieldLabel}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="ImagePathBox" Grid.Column="0"
+                                                 Style="{StaticResource InputBox}" IsReadOnly="True" />
+                                        <Button Grid.Column="1" Content="浏览…" Margin="8,0,0,0"
+                                                Style="{StaticResource GhostButton}" Height="34"
+                                                Click="BrowseImage_Click" />
+                                    </Grid>
+                                    <Grid Margin="0,14,0,0">
+                                        <TextBlock Text="暗化程度" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock x:Name="DimValueText" Text="45%" Style="{StaticResource ValueText}" />
+                                    </Grid>
+                                    <Slider x:Name="DimSlider" Style="{StaticResource SlimSlider}"
+                                            Minimum="0" Maximum="0.9" TickFrequency="0.05"
+                                            IsSnapToTickEnabled="True" ValueChanged="AnySlider_ValueChanged" />
+                                    <TextBlock Style="{StaticResource HintText}"
+                                               Text="在图片上压一层黑色蒙层，保证时钟和状态文字看得清。图片越花越亮，建议调高。" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="预览" Style="{StaticResource FieldLabel}" />
+                                <Border Height="150" CornerRadius="8" ClipToBounds="True"
+                                        Background="{StaticResource BgDeepBrush}" BorderBrush="#1A2A42"
+                                        BorderThickness="1">
+                                    <Grid x:Name="PreviewSurface">
+                                        <Grid.Background>
+                                            <RadialGradientBrush x:Name="PreviewBackdrop"
+                                                                 Center="0.5,0.4" GradientOrigin="0.5,0.4"
+                                                                 RadiusX="0.9" RadiusY="0.9">
+                                                <GradientStop x:Name="PreviewStop0" Color="#132A45" Offset="0" />
+                                                <GradientStop x:Name="PreviewStop1" Color="#0B1220" Offset="0.65" />
+                                                <GradientStop x:Name="PreviewStop2" Color="#05080F" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Grid.Background>
+                                        <Image x:Name="PreviewImageLayer" Stretch="UniformToFill"
+                                               Visibility="Collapsed" />
+                                        <Rectangle x:Name="PreviewDimLayer" Fill="Black" Opacity="0"
+                                                   Visibility="Collapsed" />
+                                        <Rectangle x:Name="PreviewBlurLayer" Fill="Black" Opacity="0"
+                                                   Visibility="Collapsed" />
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="PreviewClock" Text="14:30" FontSize="34"
+                                                       FontWeight="Light"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="PreviewDate" Text="12月2日 星期三"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                            <TextBlock Text="轻触任意键解锁" FontSize="11"
+                                                       Foreground="{StaticResource TextFaintBrush}"
+                                                       HorizontalAlignment="Center" Margin="0,10,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="这里只是缩小示意，实际效果以遮罩弹出时为准。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 页 3：行为 -->
+                    <StackPanel x:Name="Page3" Visibility="Collapsed">
+                        <TextBlock Text="行为" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="程序的启动方式与托盘表现。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="StartupCheck" Content="开机自动启动（当前用户，无需管理员）"
+                                          Style="{StaticResource ToggleCheck}" Margin="0,0,0,16" />
+                                <CheckBox x:Name="QuietCheck" Content="安静模式（不弹托盘气泡）"
+                                          Style="{StaticResource ToggleCheck}" Margin="0,0,0,16" />
+                                <CheckBox x:Name="LockNowCheck" Content="托盘菜单显示「立即遮挡测试」"
+                                          Style="{StaticResource ToggleCheck}" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="开机自启写入 HKCU 的 Run 键，只影响当前用户，不需要管理员权限。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 页 4：安全 -->
+                    <StackPanel x:Name="Page4" Visibility="Collapsed">
+                        <TextBlock Text="安全" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="人脸模板与兜底密码。全部保存在本机，不上传。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <TextBlock Text="人脸模板" Style="{StaticResource SectionLabel}" />
+                                <TextBlock x:Name="TemplateStatusText" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextMutedBrush}" LineHeight="19" />
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <Button Content="重新注册人脸" Style="{StaticResource GhostButton}"
+                                            Click="ReEnroll_Click" />
+                                    <Button Content="删除人脸模板" Style="{StaticResource DangerButton}"
+                                            Margin="10,0,0,0" Click="DeleteTemplate_Click" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="兜底密码" Style="{StaticResource SectionLabel}" />
+                                <TextBlock x:Name="PasswordStatusText" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{StaticResource TextMutedBrush}" LineHeight="19" />
+                                <Button Content="设置 / 修改密码" Style="{StaticResource GhostButton}"
+                                        HorizontalAlignment="Left" Margin="0,14,0,0"
+                                        Click="ChangePassword_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="数据位置" Style="{StaticResource SectionLabel}" />
+                                <TextBox x:Name="DataPathBox" Style="{StaticResource InputBox}"
+                                         IsReadOnly="True" />
+                                <TextBlock Style="{StaticResource HintText}"
+                                           Text="人脸特征是 DPAPI 加密的 128 维向量（约 0.7 KB），密码是 PBKDF2 哈希，都不含明文。" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 页 5：自检 -->
+                    <StackPanel x:Name="Page5" Visibility="Collapsed">
+                        <TextBlock Text="自检" Style="{StaticResource TitleText}" FontSize="20" />
+                        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,6,0,4"
+                                   Text="检查相机、模型与本机识别的实际表现。" />
+
+                        <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Button Content="运行环境自检（相机 / 模型 / 比对延迟）"
+                                        Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left" Click="SelfTest_Click" />
+                                <TextBox x:Name="SelfTestOutput" Margin="0,14,0,0" Height="260"
+                                         AcceptsReturn="True" IsReadOnly="True" TextWrapping="Wrap"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                         VerticalScrollBarVisibility="Auto"
+                                         Background="{StaticResource BgDeepBrush}"
+                                         Foreground="{StaticResource TextMutedBrush}"
+                                         BorderBrush="#1A2A42" BorderThickness="1"
+                                         VerticalContentAlignment="Top" Padding="12"
+                                         Text="点击上面的按钮开始自检。&#10;&#10;检查项：&#10;  · 相机能否打开、分辨率&#10;  · 人脸检测 / 特征提取耗时&#10;  · 与已注册模板的实时相似度" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </Grid>
+            </ScrollViewer>
+
+            <!-- 底部操作条 -->
+            <Border Grid.Row="1" Background="#080E19" BorderBrush="#132035" BorderThickness="0,1,0,0"
+                    Padding="30,14">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Button Content="恢复默认外观" Style="{StaticResource GhostButton}"
+                                Height="34" Click="ResetAppearance_Click" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock x:Name="SaveHint" VerticalAlignment="Center" Margin="0,0,14,0"
+                                   FontSize="12" Foreground="{StaticResource SuccessBrush}" />
+                        <Button Content="关闭" Width="88" Style="{StaticResource GhostButton}"
+                                Height="36" Click="Close_Click" />
+                        <Button Content="保存设置" Width="112" Margin="10,0,0,0"
+                                Style="{StaticResource PrimaryButton}" Click="Save_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
